@@ -13,7 +13,10 @@ def mysql_engine():
         port=int(os.getenv("MYSQL_PORT", "3306")), database=os.getenv("MYSQL_DATABASE", "snehgpt"),
         query={"charset": "utf8mb4"},
     )
-    return create_engine(url, pool_pre_ping=True, pool_recycle=1800)
+    return create_engine(
+        url, pool_pre_ping=True, pool_recycle=1800, pool_timeout=5,
+        connect_args={"connect_timeout": 5, "read_timeout": 15, "write_timeout": 15},
+    )
 
 
 def utc_now():

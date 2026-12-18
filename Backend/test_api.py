@@ -6,10 +6,40 @@ from unittest.mock import patch
 import httpx
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from main import app
 from database import Message
+
+
+class DeploymentTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, MYSQL_PASSWORD="test-only", GEMINI_API_KEY="test-only"))
+        self.engine = self.enterContext(patch("main.mysql_engine")).return_value
+        self.create = self.enterContext(patch("main.Base.metadata.create_all"))
+
+    def test_startup_outage_and_recovery(self):
+        self.create.side_effect = [SQLAlchemyError("private details"), None]
+        with TestClient(app) as client:
+            self.assertEqual(client.get("/health").json(), {"ok": True})
+            self.engine.connect.assert_not_called()
+            self.assertEqual(client.get("/ready").json(), {"database": "connected"})
+            self.engine.connect.side_effect = SQLAlchemyError("private details")
+            response = client.get("/ready")
+            self.assertEqual(response.status_code, 503)
+            self.assertNotIn("private details", response.text)
+            self.assertEqual(client.get("/health").status_code, 200)
+
+    def test_railway_parameters(self):
+        from database import mysql_engine
+        with patch.dict(os.environ, MYSQL_HOST="example.proxy.rlwy.net", MYSQL_PORT="15140",
+                        MYSQL_USER="demo", MYSQL_DATABASE="railway", MYSQL_PASSWORD="a@b:/#"):
+            engine = mysql_engine()
+            self.addCleanup(engine.dispose)
+            url = engine.url
+            self.assertEqual((url.host, url.port, url.username, url.database, url.password),
+                             ("example.proxy.rlwy.net", 15140, "demo", "railway", "a@b:/#"))
 
 
 class ApiTests(unittest.TestCase):
@@ -54,7 +84,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/thread").json(), [])
 
     def test_cors(self):
-        origin = "http://localhost:5173"
+        origin = os.getenv("FRONTEND_URL", "").strip().rstrip("/") or "http://localhost:5173"
         response = self.client.options("/api/chat", headers={"Origin": origin,
             "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
         self.assertEqual(response.headers["access-control-allow-origin"], origin)

@@ -5,10 +5,9 @@ import Sidebar from './Sidebar'
 import ChatWindow from './ChatWindow'
 import './App.css'
 
-const base = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(
-  /\/$/,
-  '',
-)
+const base = (import.meta.env.VITE_API_URL?.trim() || 'http://localhost:8080')
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '')
 async function api(path, options) {
   let response
   try {

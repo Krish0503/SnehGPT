@@ -62,6 +62,8 @@ If a request fails, the unchanged UI can display the error like an assistant mes
 
 | Method | Path | Result |
 | --- | --- | --- |
+| GET | /health | Process health |
+| GET | /ready | MySQL connectivity, HTTP 503 if unavailable |
 | POST | /api/chat | Accepts {"threadId":"demo","message":"Hello"} and returns {"reply":"..."} |
 | GET | /api/thread | Thread summaries ordered by recent activity |
 | GET | /api/thread/{thread_id} | Messages in chronological order |

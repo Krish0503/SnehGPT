@@ -4,11 +4,14 @@ React on Vercel, FastAPI on Render, MySQL on Railway, and server-side Gemini cal
 
 ## 1. GitHub
 
-Extract the ZIP. Create an empty personal GitHub repository. Upload the extracted contents so Frontend, Backend and README.md are at the repository root. Do not add any real .env files, credentials, node_modules or virtual environments. The package contains examples only. No Dockerfile or local MySQL export is required.
+Deploy the tracked project files from GitHub with Backend and Frontend at the repository root. Review the staged changes before pushing. Keep actual credentials in the provider environment settings. Commit only blank or local example settings.
+
+**Privacy warning.** Anyone who can reach the API can read and delete shared conversations and consume Gemini quota. Use a database containing only demo data for public deployments. Keep existing private databases private.
 
 ## 2. Railway database
 
-1. In https://railway.com create a project and add MySQL. Use a fresh database. The guest demo needs a longer thread key than the original local app.
+1. Select the intended Railway MySQL service. No reset or data migration is needed for an existing SnehGPT schema.
+
 2. Open MySQL → Settings → Networking. Enable Public Access / TCP Proxy for internal port 3306 if it is not already enabled. Render cannot use Railway's private host.
 3. Write down the proxy hostname and the assigned external port. For example, for example.proxy.rlwy.net:15140 the host is example.proxy.rlwy.net and the port is 15140. Use your actual pair.
 4. In the MySQL Variables panel reveal MYSQLDATABASE, MYSQLUSER and MYSQLPASSWORD only when entering them in Render. Use the actual values. Railway variable references cannot resolve outside Railway. Avoid copying a whole connection URI into a hostname field.
@@ -38,7 +41,7 @@ Set each variable separately under Environment. Paste plain values without quota
 | GEMINI_API_KEY | Key for a free-tier project from https://aistudio.google.com/apikey |
 | GEMINI_MODEL | gemini-3.8-flash |
 
-Deploy and save the HTTPS Render URL. Visit /health for process health and /ready for a MySQL check. Expect {"ok":true} and {"database":"connected"}. The app creates both tables during startup. Leave FRONTEND_URL unset until step 5.
+Deploy and save the HTTPS Render URL. Keep the health check path at `/health`. A GET returns HTTP 200 with `{"ok":true}`. Check `/ready` separately. It runs SELECT 1 and returns HTTP 200 with `{"database":"connected"}` or HTTP 503 when MySQL is unavailable. Missing tables are created at startup, with a retry on subsequent database requests if startup fails. Existing tables are preserved. Set FRONTEND_URL to the stable Vercel origin once available. If unset, only local development origins are allowed by CORS.
 
 ## 4. Vercel frontend
 
@@ -48,22 +51,18 @@ Go to https://vercel.com/new and import the same repository into your personal H
 
 In Render → web service → Environment, add FRONTEND_URL with the exact Vercel origin, such as https://your-app.vercel.app. Save and redeploy. If you edit VITE_API_URL later, rebuild on Vercel too.
 
-Try a conversation on Vercel, reload, reopen the saved chat, open a private window to check isolation and delete the test chat. If the app is waking up, allow about a minute before retrying. Use the Vercel production link on your resume.
+Verify both probes and check that history loads from the Vercel app. For an existing service, redeploy the revised commit on Render and rebuild the Vercel frontend with its production environment variables.
 
 ## Troubleshooting and limits
 
-- CORS errors usually indicate a mismatch between FRONTEND_URL and the browser origin. Only one production origin is allowed. Preview domains are different.
-- A 400 when opening /api/thread directly is expected. The React app supplies a random guest header. Use /ready in your browser.
-- For database timeouts, verify public proxy host and port, database status, and plan allowances. For access denied, recheck the raw username and password. Do not use your local credentials.
-- Gemini 429 means a quota or rate limit was reached. For 403 or 404 check your key, model and regional availability. Keep billing disabled for a zero-cost demo.
-- Render free services sleep after inactivity. Railway has a usage allowance and databases can sleep. At trial expiry switch to Free and redeploy if needed. Monitor storage, outbound traffic and quotas.
-- No login. Guest access depends on a random token in localStorage. Clearing browser data loses access but does not delete records. Anyone with the same profile or token can read that guest's chats. Delete chats before leaving a shared computer. Do not enter sensitive information. Prompts and up to ten prior exchanges go to Gemini.
-- Ten chat attempts per minute are allowed across the single backend worker. This does not prevent quota exhaustion. CORS only restricts browsers.
-- MySQL traffic requires TLS. The default self-signed setup encrypts traffic without verifying server identity. For a stronger setup, obtain the database-specific CA securely and upload it as a Render secret file, then set MYSQL_CA_FILE to its absolute path. The proxy hostname is not checked against the generated certificate. Use only demo data.
+- If /health returns 404, check the deployed commit, Backend root directory and start command.
+- If /ready returns 503, check the public proxy host and port, credentials, database name and permissions.
+- For browser CORS errors, match FRONTEND_URL to the exact Vercel origin including HTTPS. Preview domains are separate origins.
+- The app has no login, guest isolation or application rate limit. CORS restricts browser access only. Prompts and up to ten prior exchanges go to Gemini. The database client does not explicitly enforce TLS.
 
 ## Local development
 
-Use a separate empty MySQL database with TLS enabled. Copy Backend/.env.example to Backend/.env and fill it locally. Install Backend/requirements.txt in a Python 3.12 virtual environment. From Backend run uvicorn main:app --port 8080. From Frontend run npm ci then npm run dev on localhost:5173. For backend tests use a separate database named snehgpt_test and explicitly set MYSQL_DATABASE=snehgpt_test in the shell before running python -m unittest from Backend. Tests use mock Gemini responses.
+Use a local MySQL database. Copy Backend/.env.example to Backend/.env and fill it locally. Install Backend/requirements.txt in a Python 3.12 virtual environment. From Backend run uvicorn main:app --port 8080. From Frontend run npm ci then npm run dev on localhost:5173. For backend tests use a separate database named snehgpt_test and explicitly set MYSQL_DATABASE=snehgpt_test in the shell before running python -m unittest from Backend. Tests use mock Gemini responses.
 
 ## Provider documentation
 
