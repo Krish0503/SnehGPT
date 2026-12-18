@@ -1,0 +1,157 @@
+aside {
+  width: clamp(248px, 20vw, 296px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 22px 17px 18px;
+  z-index: 3;
+}
+.brand,
+.credit,
+.search,
+.thread {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  font-size: 21px;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+  gap: 10px;
+  padding-left: 5px;
+}
+.brand img {
+  width: 34px;
+}
+.brand button {
+  margin-left: auto;
+}
+.new {
+  margin: 30px 0 12px;
+  background: linear-gradient(112deg, #7c5af1, #6043dd);
+  color: white;
+  font-weight: 600;
+  border-radius: 13px;
+  min-height: 46px;
+  box-shadow: 0 4px 10px #6953c51f;
+}
+.new:hover {
+  filter: brightness(1.08);
+}
+.search {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 9px;
+  padding: 0 13px;
+  height: 43px;
+  flex: none;
+  font-size: 14px;
+}
+.search svg,
+.thread svg {
+  color: var(--muted);
+}
+.search input {
+  width: 100%;
+}
+.search:focus-within {
+  border-color: var(--violet);
+}
+aside h2 {
+  font-size: 12px;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  margin: 31px 10px 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+nav {
+  overflow: auto;
+  flex: 1;
+  padding-bottom: 12px;
+}
+nav p {
+  padding: 5px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+nav p button {
+  color: var(--violet);
+}
+.thread {
+  border-radius: 10px;
+  margin-bottom: 3px;
+  font-size: 14px;
+  padding-right: 4px;
+}
+.thread:hover {
+  background: var(--hover);
+}
+.thread.active {
+  background: var(--soft);
+  color: var(--violet);
+}
+.thread.active svg {
+  color: inherit;
+}
+.thread button:first-child {
+  justify-content: flex-start;
+  flex: 1;
+  gap: 11px;
+  padding: 12px 0 12px 11px;
+}
+.thread span,
+.heading {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.thread .icon {
+  opacity: 0;
+  width: 30px;
+  height: 30px;
+}
+.thread:hover .icon,
+.thread:focus-within .icon {
+  opacity: 1;
+}
+.thread .icon:hover svg {
+  color: var(--danger);
+}
+.credit {
+  border-top: 1px solid var(--line);
+  padding: 18px 6px 0;
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.credit b {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  background: var(--soft);
+  color: var(--violet);
+  border-radius: 50%;
+  font-size: 13px;
+}
+.credit small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (hover: none) {
+  .thread .icon {
+    opacity: 1;
+  }
+}
+@media (max-width: 800px) {
+  aside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(310px, 85vw);
+  }
+}

@@ -1,0 +1,59 @@
+.app {
+  --bg: #fff;
+  --panel: #f6f6fb;
+  --surface: #fff;
+  --line: #e5e5ef;
+  --text: #202035;
+  --muted: #6c6c82;
+  --violet: #6548dd;
+  --soft: #ece8ff;
+  --hover: #ececf5;
+  --danger: #bb354e;
+  --width: 760px;
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+.app[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #15151e;
+  --panel: #1d1d29;
+  --surface: #21212f;
+  --line: #363645;
+  --text: #f4f3ff;
+  --muted: #b0aec4;
+  --violet: #b1a0ff;
+  --soft: #332c53;
+  --hover: #2a293c;
+  --danger: #ff93a3;
+}
+.icon {
+  color: var(--muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: none;
+}
+.icon:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.shade,
+.mobile {
+  display: none;
+}
+@media (max-width: 800px) {
+  .shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #15112855;
+    z-index: 2;
+  }
+  .mobile {
+    display: flex;
+  }
+}
